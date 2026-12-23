@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "YouTube Rotation Fix",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Unsticks Firefox for Android when it stays in landscape after a fullscreen YouTube video.",
   "browser_specific_settings": {
     "gecko": {

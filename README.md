@@ -10,9 +10,12 @@ A small Firefox for Android extension for one bug: you leave a fullscreen YouTub
 
 ## Why it needs a tap
 
-Firefox for Android remembers whether a tab is playing a fullscreen video, and forces landscape while it thinks so (`MediaSessionFullscreenFeature`). Sometimes that memory outlives the actual fullscreen. What makes it go stale is not known yet.
+Two things can outlive a fullscreen video in Firefox for Android, and either one forces landscape:
 
-A web page cannot reset it directly, and `screen.orientation.unlock()` has no effect. Entering and leaving fullscreen does, so the extension does that in a fraction of a second. Browsers only allow fullscreen right after a tap. Firefox may briefly show its "press back to exit" hint.
+- the app's own note that the tab is playing a fullscreen video (`MediaSessionFullscreenFeature`);
+- the orientation lock YouTube asked for, which Firefox stores on the tab and applies again every time you come back to it.
+
+Entering and leaving fullscreen resets the first. `screen.orientation.unlock()` clears the second, but Firefox ignores it outside fullscreen. So the extension enters fullscreen, unlocks and leaves again, in a fraction of a second. Browsers only allow fullscreen right after a tap. Firefox may briefly show its "press back to exit" hint.
 
 ## Things worth knowing
 

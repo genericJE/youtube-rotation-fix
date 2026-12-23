@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Reproduce the stuck landscape on a USB connected phone and check the repair.
 
-Installs dist/ temporarily in the running Firefox, opens a YouTube video, then
-sends Firefox the same internal message it sends itself on fullscreen, which
-leaves it in exactly the broken state. Motion readings are simulated, so the
+Installs dist/ temporarily in the running Firefox, opens a YouTube video, and
+recreates both causes: the app's stale fullscreen flag, by sending the internal
+message Firefox sends itself, and an orientation lock left behind on the tab, by
+asking for one during a fullscreen request that then fails. Motion readings are simulated, so the
 phone can stay on the desk. Needs adb and "Remote debugging via USB".
 """
 import re
@@ -69,6 +70,28 @@ def parent_process():
     return Console(rdp, target["process"]["consoleActor"])
 
 
+def stored_lock():
+    """The orientation lock kept on the tab. 0 is none, 12 is landscape."""
+    context, pid = parent_process().js(
+        f"(() => {{ const c = {WINDOW}.browser.browsingContext;"
+        " return c.id + ' ' + c.currentWindowGlobal.osPid })()").split()
+    rdp = RDP(port=PORT)
+    processes = rdp.request({"to": "root", "type": "listProcesses"},
+                            match=lambda p: "processes" in p)["processes"]
+    actor = next(p["actor"] for p in processes if p["id"] == int(pid))
+    target = rdp.request({"to": actor, "type": "getTarget"}, match=lambda p: "process" in p)
+    return Console(rdp, target["process"]["consoleActor"]).js(
+        "Components.utils.getGlobalForObject(Services)"
+        f".BrowsingContext.get({context}).window.windowUtils.orientationLock")
+
+
+def leave_and_return():
+    adb("shell", "input", "keyevent", "HOME")
+    time.sleep(2)
+    adb("shell", "am", "start", "-n", "org.mozilla.firefox/.App")
+    time.sleep(3)
+
+
 def install():
     adb("shell", "rm", "-rf", REMOTE)
     adb("push", str(DIST), REMOTE)
@@ -97,6 +120,15 @@ STICK = f"""
 {WINDOW}.WindowEventDispatcher.sendRequestForResult('GeckoView:MediaSession:Fullscreen',
     {{enabled: true, metadata: {{width: 1920, height: 1080, duration: 600,
                                  audioTrackCount: 1, videoTrackCount: 1}}}}); 1
+"""
+
+LEAK_LOCK = """
+addEventListener('click', () => {
+  const box = document.body.appendChild(document.createElement('div'));
+  box.requestFullscreen().catch(() => {});
+  screen.orientation.lock('landscape').catch(() => {});
+  box.remove();
+}, {once: true, capture: true}); 1
 """
 
 # Swallows real readings and sends simulated ones along window.__g instead.
@@ -189,6 +221,21 @@ def main():
     page.js("Document.prototype.exitFullscreen.call(document); 1")
     report("and leaving it returns to portrait", wait_for(lambda: requested() == "USER"))
     time.sleep(5)
+
+    page.js("window.__g = null; 1")
+    page.js(LEAK_LOCK)
+    adb("shell", "input", "tap", "540", "1000")
+    time.sleep(1.5)
+    leave_and_return()
+    report("leaked lock reproduced", requested() == "SENSOR_LANDSCAPE", stored_lock())
+    page.js(UPRIGHT)
+    time.sleep(4)
+    tap()
+    report("tap repairs it", wait_for(lambda: requested() == "USER"), requested())
+    time.sleep(1)
+    leave_and_return()
+    report("and it stays repaired after leaving Firefox",
+           requested() != "SENSOR_LANDSCAPE" and stored_lock() == 0, stored_lock())
 
     if "--real-sensor" in sys.argv:
         page.js("window.__real = true; 1")

@@ -1,8 +1,14 @@
 /**
- * Firefox for Android keeps its own "this tab plays a fullscreen video" flag
- * and forces landscape while it is set. When the flag outlives the fullscreen
- * session, the only thing a page can do is enter and leave fullscreen again,
- * which makes Firefox send itself a fresh "not fullscreen" update.
+ * Two things can outlive a fullscreen video in Firefox for Android, and either
+ * one forces landscape:
+ *
+ * - the app's own "this tab plays a fullscreen video" flag, which is updated
+ *   whenever fullscreen is entered or left;
+ * - the orientation lock YouTube asked for, which Firefox stores on the tab and
+ *   applies again every time the tab comes back to the front. unlock() clears
+ *   it, but is ignored outside fullscreen.
+ *
+ * So the repair enters fullscreen, unlocks, and leaves again.
  */
 let repairing = false;
 
@@ -30,7 +36,10 @@ export async function repair(): Promise<boolean> {
   try {
     await root.requestFullscreen({ navigationUI: 'show' });
     // If YouTube went fullscreen in the meantime, leave that alone.
-    if (document.fullscreenElement === root) await document.exitFullscreen();
+    if (document.fullscreenElement === root) {
+      screen.orientation.unlock();
+      await document.exitFullscreen();
+    }
     return true;
   } catch (error) {
     console.warn('[youtube-rotation-fix]', error);

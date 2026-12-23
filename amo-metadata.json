@@ -1,8 +1,14 @@
 {
   "slug": "youtube-rotation-fix",
-  "categories": ["photos-music-videos"],
-  "homepage": { "en-US": "https://github.com/genericJE/youtube-rotation-fix" },
-  "support_url": { "en-US": "https://github.com/genericJE/youtube-rotation-fix/issues" },
+  "categories": [
+    "photos-music-videos"
+  ],
+  "homepage": {
+    "en-US": "https://github.com/genericJE/youtube-rotation-fix"
+  },
+  "support_url": {
+    "en-US": "https://github.com/genericJE/youtube-rotation-fix/issues"
+  },
   "summary": {
     "en-US": "Unsticks Firefox for Android when it stays in landscape after a fullscreen YouTube video. Fixes itself on your next tap, or use the button in the menu."
   },
@@ -11,7 +17,9 @@
   },
   "version": {
     "license": "MIT",
-    "release_notes": { "en-US": "First public version. Same code as 0.1.0." },
+    "release_notes": {
+      "en-US": "Fixes landscape coming back after you leave Firefox and return: the repair now also clears the orientation lock stored on the tab."
+    },
     "approval_notes": "TypeScript bundled with esbuild, not minified. Build with Node 24: npm ci && npm run build. The result is in dist/. Source: https://github.com/genericJE/youtube-rotation-fix"
   }
 }
