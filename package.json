@@ -1,0 +1,22 @@
+{
+  "name": "youtube-rotation-fix",
+  "version": "0.1.0",
+  "description": "Unsticks Firefox for Android when it stays in landscape after a fullscreen YouTube video.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "lint": "npm run typecheck && npm run build && web-ext lint --source-dir dist",
+    "start:android": "npm run build && web-ext run --target firefox-android --source-dir dist",
+    "build:xpi": "npm run build && web-ext build --source-dir dist --overwrite-dest -a web-ext-artifacts",
+    "sign": "npm run build && web-ext sign --source-dir dist --channel unlisted --artifacts-dir web-ext-artifacts"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.5",
+    "typescript": "^5.8.3",
+    "web-ext": "^8.10.0"
+  },
+  "license": "MIT"
+}
