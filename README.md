@@ -20,6 +20,12 @@ A web page cannot reset it directly, and `screen.orientation.unlock()` has no ef
 - The motion sensor is only read while the screen is in unexplained landscape.
 - Nothing is stored or sent anywhere.
 
+## Install
+
+Get it from [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/youtube-rotation-fix/) in Firefox for Android 142 or newer.
+
+The signed `.xpi` files are also attached to the [releases](https://github.com/genericJE/youtube-rotation-fix/releases).
+
 ## Build
 
 ```bash

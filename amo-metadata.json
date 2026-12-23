@@ -1,0 +1,17 @@
+{
+  "slug": "youtube-rotation-fix",
+  "categories": ["photos-music-videos"],
+  "homepage": { "en-US": "https://github.com/genericJE/youtube-rotation-fix" },
+  "support_url": { "en-US": "https://github.com/genericJE/youtube-rotation-fix/issues" },
+  "summary": {
+    "en-US": "Unsticks Firefox for Android when it stays in landscape after a fullscreen YouTube video. Fixes itself on your next tap, or use the button in the menu."
+  },
+  "description": {
+    "en-US": "You leave a fullscreen YouTube video, and Firefox for Android stays in landscape no matter how you hold the phone. This fixes that.\n\nAutomatically: when the screen is stuck in landscape while you hold the phone upright, your next tap on the page puts it right. The tap still does what it normally does, and the video keeps playing.\n\nBy hand: open the Firefox menu, then Extensions, then Fix YouTube rotation, and tap the page once.\n\nThe tap is needed because the fix is a very short trip into fullscreen and back, which browsers only allow right after a touch. Firefox may briefly show its \"press back to exit\" hint.\n\nNothing is stored or sent anywhere. The motion sensor is only read while the screen is in unexplained landscape.\n\nThe source code is on GitHub: https://github.com/genericJE/youtube-rotation-fix"
+  },
+  "version": {
+    "license": "MIT",
+    "release_notes": { "en-US": "First public version. Same code as 0.1.0." },
+    "approval_notes": "TypeScript bundled with esbuild, not minified. Build with Node 24: npm ci && npm run build. The result is in dist/. Source: https://github.com/genericJE/youtube-rotation-fix"
+  }
+}
